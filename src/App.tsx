@@ -20,10 +20,22 @@ import Files from './pages/Files';
 import Backups from './pages/Backups';
 import Integrations from './pages/Integrations';
 import { NotFound } from './pages/Login';
+import { Link } from 'react-router-dom';
 
 function PanelGate({ children }: { children: ReactNode }) {
   const { mode } = useAuth();
-  if (mode === 'disabled' || mode === 'signedIn') return <>{children}</>;
+  if (mode === 'signedIn') return <>{children}</>;
+  if (mode === 'disabled') return (
+    <div className="center-screen">
+      <div className="card login">
+        <div className="card-body">
+          <h1>Panel bloqueado</h1>
+          <p className="muted">La autenticación de Supabase no está configurada. Por seguridad, el panel no puede abrirse hasta conectar Supabase.</p>
+          <Link to="/" className="btn btn-secondary">Volver al inicio</Link>
+        </div>
+      </div>
+    </div>
+  );
   if (mode === 'loading') return <div className="center-screen"><Spinner label="Comprobando sesión…" /></div>;
   if (mode === 'signedOut') return <Login />;
   return <AccessDenied />;
