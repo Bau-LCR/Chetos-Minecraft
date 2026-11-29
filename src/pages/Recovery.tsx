@@ -1,0 +1,11 @@
+import { useState, type FormEvent } from 'react';
+import { Wordmark } from '../components/Logo';
+import { Button, Notice, TextInput } from '../components/ui';
+import { getSupabase } from '../services/supabase';
+export default function PasswordRecovery() {
+ const [password,setPassword]=useState(''); const [confirm,setConfirm]=useState('');
+ const [busy,setBusy]=useState(false); const [message,setMessage]=useState<string|null>(null); const [done,setDone]=useState(false);
+ async function submit(e:FormEvent){e.preventDefault();setMessage(null);if(password.length<8){setMessage('La contraseña debe tener al menos 8 caracteres.');return;}if(password!==confirm){setMessage('Las contraseñas no coinciden.');return;}
+ setBusy(true);try{const sb=await getSupabase();if(!sb)throw new Error('Supabase no está configurado.');const {data,error}=await sb.auth.getSession();if(error)throw error;if(!data.session)throw new Error('El enlace no es válido o expiró.');const {error:updateError}=await sb.auth.updateUser({password});if(updateError)throw updateError;await sb.auth.signOut();setDone(true);}catch(err){setMessage(err instanceof Error?err.message:'No se pudo cambiar la contraseña.');}finally{setBusy(false);}}
+ return <div className="center-screen"><form className="card login" onSubmit={(e)=>void submit(e)}><div className="card-body"><Wordmark size={36}/><h1 style={{fontSize:'1.4rem'}}>Cambiar contraseña</h1>{done?<Notice level="success">Contraseña actualizada. Volvé al inicio e iniciá sesión.</Notice>:<><p className="muted small">Ingresá y confirmá tu nueva contraseña.</p>{message&&<Notice level="error">{message}</Notice>}<TextInput label="Nueva contraseña" type="password" autoComplete="new-password" required value={password} onChange={e=>setPassword(e.target.value)}/><TextInput label="Confirmar contraseña" type="password" autoComplete="new-password" required value={confirm} onChange={e=>setConfirm(e.target.value)}/><Button type="submit" variant="primary" loading={busy}>Guardar nueva contraseña</Button></>}</div></form></div>;
+}
