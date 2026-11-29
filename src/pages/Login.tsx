@@ -22,6 +22,24 @@ export function Login() {
     setBusy(false);
   }
 
+  async function sendRecovery() {
+    setRecoveryMessage(null);
+    setError(null);
+    setRecovering(true);
+    try {
+      const sb = await getSupabase();
+      if (!sb) throw new Error('Supabase no está configurado.');
+      const redirectTo = `${window.location.origin}${window.location.pathname}?password-reset=1`;
+      const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+      if (error) throw error;
+      setRecoveryMessage('Solicitud enviada. Revisá tu correo y abrí el enlace una sola vez.');
+    } catch (err) {
+      setRecoveryMessage(err instanceof Error ? err.message : 'No se pudo solicitar la recuperación.');
+    } finally {
+      setRecovering(false);
+    }
+  }
+
   return (
     <div className="center-screen">
       <form className="card login" onSubmit={(e) => void submit(e)}>
@@ -34,7 +52,9 @@ export function Login() {
           {error && <Notice level="error">{error}</Notice>}
           <TextInput label="Correo electrónico" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <TextInput label="Contraseña" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-          <Button type="submit" variant="primary" loading={busy}>Entrar</Button>\n          <Button type="button" variant="secondary" disabled={!email.trim() || recovering} loading={recovering} onClick={() => void sendRecovery()}>Recuperar contraseña</Button>\n          {recoveryMessage && <Notice level="info">{recoveryMessage}</Notice>}
+          <Button type="submit" variant="primary" loading={busy}>Entrar</Button>
+          <Button type="button" variant="secondary" disabled={!email.trim() || recovering} loading={recovering} onClick={() => void sendRecovery()}>Recuperar contraseña</Button>
+          {recoveryMessage && <Notice level="info">{recoveryMessage}</Notice>}
           <Link to="/" className="small">Volver al inicio</Link>
         </div>
       </form>
