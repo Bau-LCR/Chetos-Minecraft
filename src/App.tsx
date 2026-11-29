@@ -4,7 +4,7 @@ import { PanelLayout } from './components/Layout';
 import { Spinner } from './components/ui';
 import { useAuth } from './state/auth';
 import Landing from './pages/Landing';
-import { AccessDenied, Login } from './pages/Login';
+import { AccessDenied, Login, NotFound } from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import ConsolePage from './pages/Console';
 import Players from './pages/Players';
@@ -19,9 +19,8 @@ import ResourcePacks from './pages/ResourcePacks';
 import Files from './pages/Files';
 import Backups from './pages/Backups';
 import Integrations from './pages/Integrations';
-import { NotFound } from './pages/Login';
-import { Link } from 'react-router-dom';
 import PasswordRecovery from './pages/Recovery';
+import { Link } from 'react-router-dom';
 
 function PanelGate({ children }: { children: ReactNode }) {
   const { mode } = useAuth();
@@ -43,6 +42,9 @@ function PanelGate({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
+  const isPasswordRecovery = new URLSearchParams(window.location.search).has('password-reset') ||
+    window.location.hash.includes('type=recovery');
+  if (isPasswordRecovery) return <PasswordRecovery />;
   return (
     <HashRouter>
       <Routes>
