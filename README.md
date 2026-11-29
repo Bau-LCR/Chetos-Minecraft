@@ -137,3 +137,8 @@ Requisitos mínimos de la máquina: Linux 64 bits (Ubuntu 24.04 recomendado), AR
 - [Oracle Cloud y máquina anfitriona](docs/ORACLE_CLOUD.md)
 - [Supabase](docs/SUPABASE.md)
 - [Extender el panel](docs/EXTENDER.md)
+
+
+## Preparación para un proveedor externo
+
+La arquitectura de integración y sus requisitos de seguridad están documentados en [docs/INTEGRACION_HOSTING.md](docs/INTEGRACION_HOSTING.md). No hay un proveedor conectado ni un servidor real provisionado: primero debe verificarse un servicio compatible y sus condiciones.
