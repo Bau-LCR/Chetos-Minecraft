@@ -20,7 +20,8 @@ import Files from './pages/Files';
 import Backups from './pages/Backups';
 import Integrations from './pages/Integrations';
 import { NotFound } from './pages/Login';
-import { Link } from 'react-router-dom';\nimport PasswordRecovery from './pages/Recovery';
+import { Link } from 'react-router-dom';
+import PasswordRecovery from './pages/Recovery';
 
 function PanelGate({ children }: { children: ReactNode }) {
   const { mode } = useAuth();
