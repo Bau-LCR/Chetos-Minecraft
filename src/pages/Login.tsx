@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Wordmark } from '../components/Logo';
 import { Button, EmptyState, Notice, TextInput } from '../components/ui';
 import { useAuth } from '../state/auth';
+import { getSupabase } from '../services/supabase';
 import { Compass } from 'lucide-react';
 
 export function Login() {
@@ -11,6 +12,8 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+  const [recoveryMessage, setRecoveryMessage] = useState<string | null>(null);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -31,7 +34,7 @@ export function Login() {
           {error && <Notice level="error">{error}</Notice>}
           <TextInput label="Correo electrónico" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <TextInput label="Contraseña" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-          <Button type="submit" variant="primary" loading={busy}>Entrar</Button>
+          <Button type="submit" variant="primary" loading={busy}>Entrar</Button>\n          <Button type="button" variant="secondary" disabled={!email.trim() || recovering} loading={recovering} onClick={() => void sendRecovery()}>Recuperar contraseña</Button>\n          {recoveryMessage && <Notice level="info">{recoveryMessage}</Notice>}
           <Link to="/" className="small">Volver al inicio</Link>
         </div>
       </form>
